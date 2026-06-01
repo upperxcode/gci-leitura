@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fatura de Água e Esgoto</title>
+    <style>
+        /* Configurações gerais para impressão */
+        @page {
+            size: A4;
+            margin: 10mm;
+            /* Margem segura para impressoras */
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 12px;
+            line-height: 1.3;
+            color: #000;
+            margin: 0;
+            padding: 20px;
+            /* Padding visual na tela */
+            background-color: #f0f0f0;
+            /* Fundo cinza apenas para visualização na tela */
+        }
+
+        /* Container principal que simula a folha de papel */
+        .invoice-container {
+            max-width: 210mm;
+            /* Largura A4 */
+            margin: 0 auto;
+            background-color: #fff;
+            border: 1px solid #000;
+            /* O padding interno da fatura real */
+            padding: 5px;
+            box-sizing: border-box;
+        }
+
+        /* Utilitários */
+        .text-center {
+            text-align: center;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .text-bold {
+            font-weight: bold;
+        }
+
+        .no-border {
+            border: none !important;
+        }
+
+        .label {
+            font-size: 10px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .value {
+            font-size: 12px;
+            font-weight: normal;
+        }
+
+        /* Bordas grossas padrão do formulário */
+        .heavy-border {
+            border: 2px solid #000;
+        }
+
+        /* --- SEÇÃO: CABEÇALHO --- */
+        .header-section {
+            display: flex;
+            border-bottom: 2px solid #000;
+            margin-bottom: 5px;
+        }
+
+        .header-logo {
+            width: 20%;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-right: 2px solid #000;
+        }
+
+        /* Placeholder para a imagem do logo */
+        .logo-placeholder {
+            width: 80px;
+            height: 80px;
+            background-color: #ddd;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 80px;
+            font-size: 10px;
+            border: 1px solid #999;
+        }
+
+        .header-info {
+            width: 55%;
+            padding: 10px;
+            text-align: center;
+            border-right: 2px solid #000;
+        }
+
+        .header-info h1 {
+            margin: 0 0 5px 0;
+            font-size: 16px;
+        }
+
+        .header-info p {
+            margin: 2px 0;
+            font-size: 11px;
+        }
+
+        .header-bill-data {
+            width: 25%;
+            padding: 10px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .header-bill-data h2 {
+            margin: 0 0 15px 0;
+            font-size: 14px;
+        }
+
+        .emission-date {
+            font-size: 10px;
+        }
+
+        /* --- SEÇÃO: DADOS DO CONSUMIDOR (Grid complexo) --- */
+        .consumer-grid {
+            display: grid;
+            grid-template-columns: 60% 20% 20%;
+            /* Três colunas principais */
+            border: 2px solid #000;
+            margin-bottom: 5px;
+        }
+
+        .grid-cell {
+            padding: 3px 5px;
+            border-right: 1px solid #000;
+            border-bottom: 1px solid #000;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Remove bordas direitas da última coluna */
+        .consumer-grid .grid-cell:nth-child(3n) {
+            border-right: none;
+        }
+
+        /* Remove bordas inferiores da última linha (se soubermos quantas linhas são, 
+           mas neste layout fixo, aplicamos manualmente nas últimas células) */
+
+        .cell-consumer-name {
+            grid-column: 1 / 2;
+        }
+
+        .cell-cpf {
+            grid-column: 2 / 3;
+        }
+
+        .cell-ref-month {
+            grid-column: 3 / 4;
+            text-align: center;
+        }
+
+        .cell-address-1 {
+            grid-column: 1 / 2;
+        }
+
+        .cell-route {
+            grid-column: 2 / 3;
+            text-align: center;
+        }
+
+        .cell-bill-num {
+            grid-column: 3 / 4;
+            text-align: center;
+        }
+
+        .cell-address-2 {
+            grid-column: 1 / 2;
+            border-bottom: none;
+        }
+
+        .cell-quadra {
+            grid-column: 2 / 3;
+            text-align: center;
+            border-bottom: none;
+        }
+
+        .cell-connection {
+            grid-column: 3 / 4;
+            text-align: center;
+            border-bottom: none;
+        }
+
+        /* --- SEÇÃO: ECONOMIAS E HIDRÔMETRO --- */
+        .eco-hydro-grid {
+            display: grid;
+            grid-template-columns: 75% 25%;
+            border: 2px solid #000;
+            margin-bottom: 5px;
+        }
+
+        .eco-container {
+            display: flex;
+            align-items: center;
+            border-right: 2px solid #000;
+        }
+
+        .eco-box {
+            flex: 1;
+            border-right: 1px solid #000;
+            padding: 3px;
+            text-align: center;
+        }
+
+        .eco-box:last-child {
+            border-right: none;
+        }
+
+        .hydro-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            text-align: center;
+            padding: 5px;
+        }
+
+        /* --- SEÇÃO: CORPO PRINCIPAL (Regimento e Valores) --- */
+        .main-body-section {
+            display: flex;
+            margin-bottom: 5px;
+            /* Altura mínima para garantir que as caixas fiquem iguais */
+            min-height: 300px;
+        }
+
+        /* Caixa Esquerda - Regimento */
+        .rules-box {
+            width: 45%;
+            border: 2px solid #000;
+            /* A caixa da esquerda tem cantos arredondados na imagem */
+            border-radius: 8px;
+            padding: 10px;
+            margin-right: 5px;
+        }
+
+        .rules-box h3 {
+            text-align: center;
+            margin-top: 0;
+            text-decoration: underline;
+        }
+
+        .rules-content {
+            font-size: 10px;
+            text-align: justify;
+        }
+
+        .rules-content ul {
+            padding-left: 15px;
+            margin: 5px 0;
+        }
+
+        /* Caixa Direita - Insumos (Tabela) */
+        .invoice-items-box {
+            width: 55%;
+            border: 2px solid #000;
+            /* A caixa da direita é quadrada */
+            border-radius: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            flex-grow: 1;
+            /* Ocupa o espaço disponível */
+        }
+
+        .items-table th {
+            border-bottom: 2px solid #000;
+            padding: 5px;
+            background-color: #e0e0e0;
+            /* Leve cinza no cabeçalho */
+        }
+
+        .items-table td {
+            padding: 5px;
+            vertical-align: top;
+        }
+
+        .items-table .col-insumo {
+            text-align: left;
+            border-right: 1px solid #000;
+        }
+
+        .items-table .col-valor {
+            text-align: right;
+            width: 30%;
+        }
+
+        /* Linha de Total na tabela de itens */
+        .total-row {
+            border-top: 2px solid #000;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .total-row td {
+            padding: 10px 5px;
+        }
+
+
+        /* --- SEÇÃO: RODAPÉ (Vencimento e Leituras) --- */
+        .footer-section {
+            display: flex;
+            border: 2px solid #000;
+            /* Cantos arredondados no rodapé também */
+            border-radius: 8px;
+            padding: 5px;
+        }
+
+        .due-date-box {
+            width: 40%;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            padding-left: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            border-right: 1px solid #000;
+        }
+
+        .readings-box {
+            width: 60%;
+            padding-left: 15px;
+        }
+
+        .reading-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3px;
+        }
+
+        .reading-label {
+            font-weight: bold;
+        }
+
+        .reading-value {
+            font-weight: bold;
+        }
+
+        /* Ajuste para impressão para esconder o fundo cinza e margens da tela */
+        @media print {
+            body {
+                padding: 0;
+                background-color: #fff;
+            }
+
+            .invoice-container {
+                margin: 0;
+                border: none;
+                /* A borda externa pode ser removida na impressão se desejar */
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="invoice-container">
+
+        <header class="header-section">
+            <div class="header-logo">
+                <img src="data:image/png;base64,{{logo_base64}}" alt="Logo" style="width: 80px; height: 80px;">
+            </div>
+            <div class="header-info">
+                <h1>Condomínio Fazenda Real I/ II Residence</h1>
+                <p>Macaíba/ Rn</p>
+                <p>ROD. BR-304 - S/N KM 285</p>
+                <p>CEP: 59.288-899 - CNPJ: 12.124.162/0001-10 FONE: (84) 98741-9331</p>
+                <p>Website: adm.fazenda1c2@gmail.com</p>
+            </div>
+            <div class="header-bill-data">
+                <h2>Fatura de Serviços de Água</h2>
+                <div class="emission-date">Emitida em: <span class="text-bold">{{data_emissao}}</span></div>
+            </div>
+        </header>
+
+        <section class="consumer-grid">
+            <div class="grid-cell cell-consumer-name">
+                <span class="label">Nome do Consumidor:</span>
+                <span class="value text-bold">{{nome_consumidor}}</span>
+            </div>
+            <div class="grid-cell cell-cpf">
+                <span class="label text-center">CPF/CNPJ:</span>
+                <span class="value text-center">{{cpf_cnpj}}</span>
+            </div>
+            <div class="grid-cell cell-ref-month">
+                <span class="label">Mês de Referência:</span>
+                <span class="value text-bold" style="font-size: 14px;">{{mes_referencia}}</span>
+                <span class="label" style="font-size: 9px;">Nº da fatura: {{numero_fatura}}</span>
+            </div>
+
+            <div class="grid-cell cell-address-1">
+                <span class="label">Logradouro:</span>
+                <span class="value">{{logradouro}}</span>
+            </div>
+            <div class="grid-cell cell-route">
+                <span class="label">Rota/Sequência:</span>
+                <span class="value">{{rota_sequencia}}</span>
+            </div>
+            <div class="grid-cell cell-bill-num">
+                <span class="label">Nº da Ligação</span>
+                <span class="value text-bold" style="font-size: 14px;">{{numero_ligacao}}</span>
+            </div>
+
+            <div class="grid-cell cell-address-2">
+                <span class="value">{{cidade_uf}}</span>
+            </div>
+            <div class="grid-cell cell-quadra">
+                <span class="label">Q:{{quadra}} L:{{lote}}</span>
+            </div>
+            <div class="grid-cell cell-connection">
+            </div>
+        </section>
+
+        <section class="eco-hydro-grid">
+            <div class="eco-container">
+                <div class="eco-box"><span class="label">Eco:</span></div>
+                <div class="eco-box"><span class="label">Res: </span><span class="value">{{eco_res}}</span></div>
+                <div class="eco-box"><span class="label">Com: </span><span class="value">{{eco_com}}</span></div>
+                <div class="eco-box"><span class="label">Ind: </span><span class="value">{{eco_ind}}</span></div>
+                <div class="eco-box"><span class="label">Pub: </span><span class="value">{{eco_pub}}</span></div>
+                <div class="eco-box"><span class="label">Out: </span><span class="value">{{eco_out}}</span></div>
+                <div class="eco-box"><span class="label">Total: </span><span class="value">{{eco_total}}</span></div>
+            </div>
+            <div class="hydro-container">
+                <span class="label">Nº do Hidrômetro:</span>
+                <span class="value text-bold">{{numero_hidrometro}}</span>
+            </div>
+        </section>
+
+        <section class="main-body-section">
+            <div class="rules-box">
+                <h3>Regimento Interno</h3>
+                <div class="rules-content">
+                    <p>Art. 208: O consumo mensal normal (cota básica) de água de cada unidade condominial será
+                        calculado de acordo com os seguintes limites:</p>
+                    <ul>
+                        <li>I. Lote com até 1.000 m² = 20 m³;</li>
+                        <li>II. Lote com 1.001 m² até 1500 m² = 25 m³;</li>
+                        <li>III. Lote acima de 1501 m² = 30 m³.</li>
+                    </ul>
+                    <p>Art. 209: O valor do consumo excedente de água de cada unidade condominial será calculado de
+                        acordo com a tabela tarifária estabelecida pela resolução nº 17/2009 _D da CAERN, disponível no
+                        site www.caern.rn.gov.br e será custeado pelo respectivo condômino e cobrado pelo condomínio.
+                    </p>
+                </div>
+            </div>
+
+            <div class="invoice-items-box">
+                <table class="items-table">
+                    <thead>
+                        <tr>
+                            <th class="col-insumo">Insumos da Fatura:</th>
+                            <th class="col-valor">Valor (R$):</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="col-insumo">• {{item_descricao_1}}</td>
+                            <td class="col-valor">{{item_valor_1}}</td>
+                        </tr>
+                        <tr>
+                            <td class="col-insumo" style="height: 100px;"></td>
+                            <td class="col-valor"></td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr class="total-row">
+                            <td class="col-insumo text-right">Valor Total da Fatura:</td>
+                            <td class="col-valor">{{valor_total_fatura}}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </section>
+
+        <footer class="footer-section">
+            <div class="due-date-box">
+                Vencimento: <span style="margin-left: 10px;">{{data_vencimento}}</span>
+            </div>
+            <div class="readings-box">
+                <div class="reading-row">
+                    <div><span class="reading-label">Leitura Anterior:</span> <span
+                            class="reading-value">{{leitura_anterior}}</span></div>
+                    <div><span class="reading-label">em:</span> <span class="reading-value">{{data_leitura}}</span>
+                    </div>
+                </div>
+                <div class="reading-row">
+                    <div><span class="reading-label">Leitura Atual:</span> <span
+                            class="reading-value">{{leitura_atual}}</span></div>
+                </div>
+                <div class="reading-row" style="margin-top: 10px;">
+                    <div><span class="reading-label">Consumo do mês lido (m³):</span> <span
+                            class="reading-value">{{consumo_lido}}</span></div>
+                </div>
+                <div class="reading-row">
+                    <div><span class="reading-label">Consumo do mês cobrado (m³):</span> <span
+                            class="reading-value">{{consumo_cobrado}}</span></div>
+                </div>
+            </div>
+        </footer>
+
+    </div>
+</body>
+
+</html>

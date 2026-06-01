@@ -1,0 +1,78 @@
+#!/usr/bin/fish
+
+# Função de ajuda
+function show_help
+    set_color yellow
+    echo "Uso: ./scripts/run [modo] [opções]"
+    set_color normal
+    echo "Modos disponíveis:"
+    echo "  debug      -> Executa no emulador/USB (Debug)"
+    echo "  build      -> Gera APK de Release (split por ABI)"
+    echo "  build-debug -> Gera APK de Debug"
+    echo "  install    -> Instala APK Release no dispositivo conectado"
+    echo ""
+    echo "Exemplos:"
+    echo "  ./scripts/run debug     (Roda no emulador/USB)"
+    echo "  ./scripts/run build     (Gera APK Release)"
+end
+
+# Se nenhum argumento for passado, mostra o MENU INTERATIVO
+if test (count $argv) -eq 0
+    set_color green
+    echo "=========================================="
+    echo "📱 GCI Leitura Mobile - Menu de Execução"
+    echo "=========================================="
+    set_color normal
+    echo " [1] 📱 Executar (Debug - emulador/USB)"
+    echo " [2] 📦 Build APK Release (split-per-abi)"
+    echo " [3] 🐞 Build APK Debug"
+    echo " [4] 📲 Instalar APK no dispositivo"
+    echo ""
+    read -l -P "Escolha uma opção: " selection
+
+    switch $selection
+        case 1; set mode "debug"
+        case 2; set mode "build"
+        case 3; set mode "build-debug"
+        case 4; set mode "install"
+        case *; echo "❌ Opção inválida"; exit 1
+    end
+else
+    set mode $argv[1]
+end
+
+# Lógica de Execução baseada no modo escolhido
+switch $mode
+    case "debug" "run"
+        set_color cyan
+        echo "📱 Iniciando Leitura Mobile (Debug)..."
+        set_color normal
+        flutter run -t lib/main.dart $argv[2..-1]
+
+    case "build" "release"
+        set_color yellow
+        echo "📦 Compilando APK Release (split-per-abi)..."
+        set_color normal
+        flutter build apk --release -t lib/main.dart --split-per-abi
+
+    case "build-debug"
+        set_color yellow
+        echo "🐞 Compilando APK Debug..."
+        set_color normal
+        flutter build apk --debug -t lib/main.dart --split-per-abi
+
+    case "install"
+        set_color cyan
+        echo "📲 Instalando APK Release no dispositivo..."
+        set_color normal
+        flutter install --release -t lib/main.dart
+
+    case "-h" "--help" "help"
+        show_help
+
+    case "*"
+        set_color red
+        echo "❌ Modo desconhecido: $mode"
+        set_color normal
+        show_help
+end

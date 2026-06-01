@@ -1,0 +1,107 @@
+name: gci
+description: "GCI App Leitura - Mobile"
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.9.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # --- Internal Packages ---
+  jxlog:
+    path: ../../jxcomps/jxlog
+  jxrdata:
+    path: ../../jxcomps/jxrdata
+  jxwidgets:
+    path: ../../jxcomps/jxwidgets
+  jxhttpclient:
+    path: ../../jxcomps/jxhttpclient
+  gci_common:
+    path: ../../commom/gci_common
+  jxcore:
+    path: ../../jxcomps/jxcore
+
+  # --- Core & Utils ---
+  get_it: ^8.2.0
+  intl: ^0.20.2
+  path: ^1.8.3
+  flutter_dotenv: ^6.0.0
+  package_info_plus: ^8.3.1
+  device_info_plus: ^11.5.0
+  permission_handler: ^12.0.1
+  stack_trace: ^1.12.1
+
+  # --- Network & Backend ---
+  http: ^1.5.0
+  connectivity_plus: ^6.1.5
+  supabase_flutter: ^2.10.1
+  google_sign_in: ^6.2.1
+
+  # --- Storage & IO ---
+  path_provider: ^2.1.5
+  sqflite: ^2.4.2
+  external_path: ^2.2.0
+  file_saver: ^0.3.1
+  share_plus: ^12.0.0
+
+  # --- UI & Design ---
+  cupertino_icons: ^1.0.8
+  font_awesome_flutter: ^11.0.0
+  brasil_fields: ^1.18.0
+
+  # --- Media & Camera ---
+  camera: ^0.10.6
+  image: ^4.1.7
+  flutter_image_compress: ^2.4.0
+  google_mlkit_text_recognition: ^0.15.0
+
+  shared_preferences: ^2.5.4
+  flutter_platform_widgets: ^9.0.0
+  url_launcher: ^6.3.2
+
+  # --- Map & Location ---
+  flutter_map: ^8.2.2
+  latlong2: ^0.9.1
+
+  # --- Document & Reports ---
+  excel: ^4.0.6
+  printing: ^5.11.0
+  pdf: ^3.10.0
+  csv: ^6.0.0
+  universal_html: ^2.3.0
+
+  # --- Animations & Picker ---
+  flutter_staggered_animations: ^1.1.1
+  file_picker: ^10.3.10
+
+  # --- Location ---
+  geolocator: ^14.0.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  mocktail: ^1.0.4
+
+dependency_overrides:
+  jxlog:
+    path: ../../jxcomps/jxlog
+  share_plus: ^12.0.0
+  dropdown_search: 5.0.6
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/.env
+    - assets/themes/custom.json
+    - assets/icons/
+    - assets/images/
+    - assets/icon/
+
+  fonts:
+    - family: JxIconsFont
+      fonts:
+        - asset: assets/fonts/JxIcon.ttf
